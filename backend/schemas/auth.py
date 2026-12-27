@@ -15,3 +15,8 @@ class Login(BaseModel):
 
 class Signup(Login):
     name: str = Field(min_length=1)
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def trim_name(cls, value):
+        return value.strip() if isinstance(value, str) else value

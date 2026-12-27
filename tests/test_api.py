@@ -26,6 +26,17 @@ with tempfile.TemporaryDirectory() as tmp:
     from tests.legacy_upgrade import upgrade
 
     upgrade(main.engine)
+    main.initialize_database()
+    main.initialize_database()  # second run must preserve existing records
+    with main.engine.connect() as con:
+        assert con.exec_driver_sql("SELECT count(*) FROM templates").scalar() == 4
+        assert con.exec_driver_sql("SELECT count(*) FROM industry_themes").scalar() == 4
+        assert con.exec_driver_sql(
+            "SELECT template_id,user_id,amount FROM orders_payments WHERE ref='ref'"
+        ).one() == (4, 1, 3999)
+        assert con.exec_driver_sql(
+            "SELECT is_published FROM business_profiles WHERE id=7"
+        ).scalar()
     c = TestClient(main.app)
     assert Path(str(dbfile) + ".before-multisite.bak").exists()
     endpoint = "/api/websites"

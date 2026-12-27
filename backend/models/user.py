@@ -1,3 +1,4 @@
+from sqlalchemy import DateTime, func
 from sqlalchemy import Column, Integer, String
 from backend.database.base import Base
 
@@ -10,3 +11,4 @@ class User(Base):
     email = Column(String, unique=True)
     name = Column(String)
     password = Column(String)
+    created_at = Column(DateTime(timezone=True), default=func.now())

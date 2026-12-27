@@ -35,10 +35,12 @@ const palettes = {
     "#00645b|#e7f5f3|Manrope|Noto Sans",
   ],
 };
-export default function Site({ d, t, mini = false }) {
+export default function Site({ d, t, themes, mini = false }) {
   const c = code(d),
     id = c + t,
-    [accent, wash, head, body] = palettes[c][t].split("|"),
+    [accent, wash, head, body] = (
+      themes?.[d.industry]?.palettes?.[t] || palettes[c][t]
+    ).split("|"),
     Page = { h: Hospital, r: Restaurant, i: Technology, e: Estate }[c],
     Icon = { h: Cross, r: Sunrise, e: House, i: Layers }[c];
   const slug = location.pathname.startsWith("/site/")

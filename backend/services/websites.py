@@ -36,7 +36,9 @@ def read(site_id: int, uid, s):
 
 
 def create(body: Profile, uid, s):
-    site = Site(owner=uid, data=body.model_dump(mode="json"))
+    site = Site(
+        owner=uid, industry_key=body.industry, data=body.model_dump(mode="json")
+    )
     s.add(site)
     s.commit()
     return read(site.id, uid, s)
@@ -44,6 +46,7 @@ def create(body: Profile, uid, s):
 
 def save(site_id: int, body: Profile, uid, s):
     site = mine(s, uid, site_id)
+    site.industry_key = body.industry
     site.data = body.model_dump(mode="json")
     s.commit()
     return read(site_id, uid, s)

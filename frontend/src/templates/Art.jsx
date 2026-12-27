@@ -163,7 +163,16 @@ const frames = {
   },
 };
 export function Art({ id, k = "hero", n = 0, url, alt = "", className = "" }) {
-  if (url) return <img className={"art " + className} src={url} alt={alt} />;
+  const [failed, setFailed] = React.useState(null);
+  if (url && url !== failed)
+    return (
+      <img
+        className={"art " + className}
+        src={url}
+        alt={alt}
+        onError={() => setFailed(url)}
+      />
+    );
   const keys = [id, id[0] + 2, id[0] + 1, id[0] + 3, id[0] + 0];
   const key = keys.find(
     (x) =>

@@ -114,7 +114,12 @@ export function Gallery({ d, c, id, pop, children }) {
               }[c]
             }
           </h2>
-          <div className="tiles">
+          <div
+            className="tiles"
+            style={
+              photos.length === 1 ? { gridTemplateColumns: "1fr" } : undefined
+            }
+          >
             {photos.map((url, n) => (
               <button
                 className="gallery"

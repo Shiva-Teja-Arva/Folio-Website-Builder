@@ -6,6 +6,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from backend.core.config import ROOT
 from backend.database import initialize_database, engine
+from backend.routes import collections
 from backend.routes import auth, websites, publishing, enquiries, uploads
 
 
@@ -20,6 +21,7 @@ app = FastAPI(title="Folio Studio", lifespan=lifespan)
 for module in (auth, websites, publishing, enquiries, uploads):
     app.include_router(module.router)
 
+app.include_router(collections.router)  # Keep concrete routes ahead of section parameters.
 app.mount("/art", StaticFiles(directory=ROOT / "frontend/src/assets/art"))
 app.mount("/assets", StaticFiles(directory=ROOT / "dist/assets", check_dir=False))
 

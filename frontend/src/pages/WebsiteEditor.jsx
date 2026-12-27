@@ -29,10 +29,24 @@ export default function WebsiteEditor({
         {required ? " *" : ""}
         <Tag
           type={type}
+          pattern={type === "tel" ? "[+]?[0-9]{7,15}" : undefined}
+          title={
+            type === "tel"
+              ? "Enter 7–15 digits, optionally starting with +"
+              : undefined
+          }
           min="0"
           required={required}
           value={profile[k] ?? ""}
-          onChange={(e) => update(k, e.target.value)}
+          onChange={(e) => {
+            const input = e.currentTarget;
+            input.setCustomValidity(
+              required && !input.value.trim()
+                ? "Please fill in this field."
+                : "",
+            );
+            update(k, input.value);
+          }}
         />
       </label>
     );
@@ -50,6 +64,8 @@ export default function WebsiteEditor({
             onChange={(e) => {
               const files = [...e.target.files];
               run(async () => {
+                if (files.some((file) => file.size > 5000000))
+                  throw new Error("Each image must be 5 MB or smaller.");
                 let urls = [];
                 for (const file of files) {
                   const form = new FormData();
@@ -200,12 +216,25 @@ export default function WebsiteEditor({
             Social URLs, comma separated
             <input
               value={profile.social.join(",")}
-              onChange={(e) =>
-                update(
-                  "social",
-                  e.target.value ? e.target.value.split(",") : [],
-                )
-              }
+              onChange={(e) => {
+                const links = e.target.value.split(",");
+                const invalid = links.some((link) => {
+                  if (!link.trim()) return false;
+                  try {
+                    return !["http:", "https:"].includes(
+                      new URL(link.trim()).protocol,
+                    );
+                  } catch {
+                    return true;
+                  }
+                });
+                e.target.setCustomValidity(
+                  invalid
+                    ? "Use complete http or https links separated by commas."
+                    : "",
+                );
+                update("social", links);
+              }}
             />
           </label>
         </>

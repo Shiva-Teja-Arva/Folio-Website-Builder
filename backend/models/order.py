@@ -1,3 +1,4 @@
+from sqlalchemy import DateTime, func
 from sqlalchemy import Column, Integer, String, ForeignKey
 from backend.database.base import Base
 
@@ -13,3 +14,6 @@ class Order(Base):
     tier = Column(Integer)
     amount = Column(Integer)
     status = Column(String)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    template_id = Column(Integer, ForeignKey("templates.id"))
+    created_at = Column(DateTime(timezone=True), default=func.now())

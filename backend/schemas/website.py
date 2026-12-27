@@ -1,8 +1,34 @@
 from backend.core.catalog import themes
-from pydantic import BaseModel, Field, EmailStr, HttpUrl, field_validator
+from pydantic import (
+    ConfigDict,
+    TypeAdapter,
+    BaseModel,
+    Field,
+    EmailStr,
+    HttpUrl,
+    field_validator,
+)
+
+_url = TypeAdapter(HttpUrl)
+
+
+def media_url(value):
+    if value in {f"/art/{code}{tier}.png" for code in "hrie" for tier in range(4)}:
+        return value
+    parsed = _url.validate_python(value)
+    if parsed.username or parsed.password:
+        raise ValueError("Image links cannot contain credentials")
+    return value
 
 
 class Entry(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    @field_validator("image", "plan")
+    @classmethod
+    def valid_media(cls, value):
+        return media_url(value) if value else ""
+
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
 
@@ -23,6 +49,34 @@ class Entry(BaseModel):
 
 
 class Profile(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    @field_validator("banner", "logo", "photo")
+    @classmethod
+    def valid_media(cls, value):
+        return media_url(value) if value else ""
+
+    @field_validator("gallery")
+    @classmethod
+    def photos(cls, values):
+        return [media_url(v) for v in values if v]
+
+    @field_validator("social", mode="before")
+    @classmethod
+    def optional_links(cls, values):
+        if isinstance(values, list):
+            return [v for v in values if not isinstance(v, str) or v.strip()]
+        return values
+
+    @field_validator("clients", "completed", mode="before")
+    @classmethod
+    def whole_numbers(cls, value):
+        if type(value) is int or (
+            isinstance(value, str) and value.isascii() and value.isdigit()
+        ):
+            return value
+        raise ValueError("Enter a whole number of zero or more")
+
     doctors: list[Entry] = []
     faq: list[Entry] = []
     hours: str = ""
@@ -31,12 +85,12 @@ class Profile(BaseModel):
     banner: str = ""
     demo: bool = False
     company: str = Field(min_length=1, max_length=120)
-    tagline: str
-    about: str
+    tagline: str = Field(min_length=1)
+    about: str = Field(min_length=1)
     industry: str
     phone: str = Field(pattern=r"^\+?[0-9]{7,15}$")
     email: EmailStr
-    address: str
+    address: str = Field(min_length=1)
     location: str = ""
     social: list[HttpUrl] = []
     logo: str = ""

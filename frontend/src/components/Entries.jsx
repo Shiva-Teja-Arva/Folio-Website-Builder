@@ -49,6 +49,10 @@ export function Entries({ d, field, update, run, api }) {
                             const f = e.target.files[0];
                             if (f)
                               run(async () => {
+                                if (f.size > 5000000)
+                                  throw new Error(
+                                    "Each image must be 5 MB or smaller.",
+                                  );
                                 const form = new FormData();
                                 form.append("file", f);
                                 change(key, await api("upload", "POST", form));
@@ -84,6 +88,11 @@ export function Entries({ d, field, update, run, api }) {
                         min="0"
                         required={
                           ["title", "description"].includes(key) || numeric
+                        }
+                        pattern={
+                          ["title", "description"].includes(key)
+                            ? ".*\\S.*"
+                            : undefined
                         }
                         value={x[key] ?? ""}
                         onChange={(e) =>

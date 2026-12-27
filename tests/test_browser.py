@@ -191,6 +191,35 @@ def run(base):
         click("Refresh inbox")
         assert loc(".panel h2").inner_text() == samples[0]["company"]
         print("Four sites under one account passed")
+        # Empty optional lists and a single gallery photo on a real published page.
+        h = login("h3")
+        site_id = c.get("/api/websites", headers=h).json()[0]["id"]
+        url = f"/api/websites/{site_id}"
+        profile = c.get(url, headers=h).json()["data"]
+        profile.update(
+            demo=False,
+            gallery=["/art/h0.png"],
+            social=[],
+            reviews=[],
+            projects=[],
+            doctors=[],
+            faq=[],
+            photo="",
+            founder="",
+            bio="",
+        )
+        c.put(url, headers=h, json=profile).raise_for_status()
+        visit("h3")
+        a.wait_for_selector("#gallery .gallery img")
+        assert loc("#gallery .gallery").count() == 1
+        assert loc("#gallery img").evaluate(
+            "img => img.decode().then(() => img.naturalWidth > 0)"
+        )
+        profile["gallery"] = []
+        c.put(url, headers=h, json=profile).raise_for_status()
+        visit("h3")
+        assert loc("#gallery").count() == 0
+        print("Single and empty gallery checks passed")
         assert not errors, errors
 
 

@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from backend.schemas.order import Checkout
 import re, secrets
-from backend.core.catalog import config
+from backend.models import Template
 from backend.models import Site, Order
 from .websites import read, mine
 from sqlalchemy.exc import IntegrityError
@@ -19,13 +19,19 @@ def checkout(site_id: int, body: Checkout, uid, s):
             re.sub("[^a-z0-9]+", "-", site.data["company"].lower()).strip("-")
             or "business"
         )
+        template = s.get(Template, body.tier + 1)
+        if template is None:
+            raise HTTPException(409, "Plan is unavailable")
         site.slug = base if n == 1 else f"{base}-{n}"
+        site.is_published = True
         s.add(
             Order(
                 ref=secrets.token_hex(12),
                 site=site.id,
                 tier=body.tier,
-                amount=config()["prices"][body.tier],
+                amount=template.price,
+                template_id=template.id,
+                user_id=uid,
                 status="paid",
             )
         )

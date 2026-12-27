@@ -2,4 +2,4 @@ from pydantic import BaseModel, Field
 
 
 class Checkout(BaseModel):
-    tier: int = Field(ge=0, le=3)
+    tier: int = Field(strict=True, ge=0, le=3)
