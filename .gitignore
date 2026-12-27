@@ -221,3 +221,28 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Frontend dependencies
+node_modules/
+
+# Environment variables
+.env.*
+!.env.example
+
+# Local media storage
+media/
+media_backup/
+
+# Local database and backups
+*.db
+*.db-*
+*.bak
+*.zip
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+Thumbs.db
+.DS_Store
